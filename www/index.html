@@ -1,1 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navidad Mágica — Cuenta Regresiva Azul y Plata</title>
+  <style>
+    :root {
+      --bg-top: #0b2545;
+      --bg-mid: #134074;
+      --bg-bottom: #e0f7fa;
+      --silver: #cfd8dc;
+      --ice: #e0f7fa;
+      --white: #ffffff;
+      --accent: #1976d2;
+      --glass: rgba(255, 255, 255, 0.14);
+      --border: rgba(207, 216, 220, 0.45);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--white);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, #5c8db8 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--ice);
+    }
+
+    .toggle-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--white);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .hero {
+      text-align: center;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.25rem 1.5rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .days-big {
+      font-size: clamp(3.5rem, 12vw, 6.5rem);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--white);
+      text-shadow: 0 4px 24px rgba(224, 247, 250, 0.35);
+      margin: 0.75rem 0 0.25rem;
+    }
+
+    .days-label {
+      font-size: 1.15rem;
+      color: var(--silver);
+      margin-bottom: 1.5rem;
+    }
+
+    .clock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .time-box {
+      background: rgba(11, 37, 69, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem 0.5rem;
+    }
+
+    .time-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--ice);
+    }
+
+    .time-unit {
+      font-size: 0.75rem;
+      color: var(--silver);
+      text-transform: uppercase;
+    }
+
+    .surprise-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 1.75rem;
+    }
+
+    .surprise-card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.5rem;
+      color: var(--ice);
+    }
+
+    .surprise-card p {
+      color: var(--silver);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .locked-box {
+      margin-top: 1rem;
+      padding: 1.25rem;
+      border-radius: 16px;
+      background: rgba(11, 37, 69, 0.4);
+      border: 1px dashed var(--border);
+      text-align: center;
+      color: var(--silver);
+    }
+
+    .editor {
+      margin-top: 1.25rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      color: var(--ice);
+    }
+
+    input[type="text"],
+    select {
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(11, 37, 69, 0.65);
+      color: var(--white);
+      font-size: 0.9rem;
+    }
+
+    .postcard-preview {
+      margin-top: 0.5rem;
+      border-radius: 20px;
+      border: 3px solid var(--silver);
+      background: linear-gradient(135deg, #0f2c59 0%, #1d5b96 65%, #90caf9 100%);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: inset 0 0 25px rgba(255, 255, 255, 0.2);
+    }
+
+    .postcard-stickers {
+      font-size: 2rem;
+      letter-spacing: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .postcard-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .postcard-msg {
+      font-size: 1.05rem;
+      color: var(--ice);
+      margin-bottom: 1rem;
+      min-height: 1.5rem;
+    }
+
+    .postcard-from {
+      font-size: 0.9rem;
+      color: var(--silver);
+      font-style: italic;
+    }
+
+    .primary-btn {
+      justify-self: start;
+      background: var(--accent);
+      color: var(--white);
+      border: none;
+      padding: 0.75rem 1.25rem;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.1);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="app">
+    <header>
+      <span class="badge">❄️ Tema Azul y Plata</span>
+      <button class="toggle-btn" id="sim-btn" type="button">
+        Probar sorpresa (3 días)
+      </button>
+    </header>
+
+    <section class="hero">
+      <div class="badge" id="status-pill">Cuenta regresiva activa</div>
+      <div class="days-big" id="days-count">--</div>
+      <div class="days-label" id="days-text">días para Navidad</div>
+
+      <div class="clock-grid">
+        <div class="time-box">
+          <div class="time-val" id="hours-count">00</div>
+          <div class="time-unit">Horas</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="minutes-count">00</div>
+          <div class="time-unit">Minutos</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="seconds-count">00</div>
+          <div class="time-unit">Segundos</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="surprise-card">
+      <h2>🎁 Sorpresa de los últimos 3 días: Postal Navideña</h2>
+      <p>
+        Se desbloquea automáticamente cuando faltan 3 días o menos (22, 23 y 24 de diciembre)
+        para crear y compartir tu postal invernal.
+      </p>
+
+      <div id="locked-state" class="locked-box">
+        Aún faltan más de 3 días para la sorpresa. Usa el botón <strong>"Probar sorpresa (3 días)"</strong> arriba para previsualizar el editor.
+      </div>
+
+      <div id="unlocked-state" class="editor" hidden>
+        <div class="controls">
+          <label>
+            Sticker invernal
+            <select id="sticker-select">
+              <option value="❄️ ☃️ ❄️">Copos y muñeco de nieve</option>
+              <option value="✨ 🎄 ✨">Estrellas y pino plateado</option>
+              <option value="🔔 ❄️ 🔔">Campanas invernales</option>
+            </select>
+          </label>
+          <label>
+            Mensaje navideño
+            <input id="msg-input" type="text" value="¡Que la paz y la luz invernal te acompañen!" />
+          </label>
+          <label>
+            De parte de
+            <input id="from-input" type="text" value="(Tu nombre)" />
+          </label>
+        </div>
+
+        <div class="postcard-preview" id="postcard">
+          <div class="postcard-stickers" id="out-stickers">❄️ ☃️ ❄️</div>
+          <div class="postcard-title" id="out-header">¡Cuenta Regresiva Especial!</div>
+          <div class="postcard-msg" id="out-msg">¡Que la paz y la luz invernal te acompañen!</div>
+          <div class="postcard-from" id="out-from">De: (Tu nombre)</div>
+        </div>
+
+        <button class="primary-btn" id="copy-btn" type="button">
+          Copiar dedicatoria para compartir
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let simulatedThreeDays = false;
+
+    function getTargetChristmas() {
+      const now = new Date();
+      let year = now.getFullYear();
+      const target = new Date(year, 11, 25, 0, 0, 0);
+      if (now >= target) {
+        year += 1;
+        return new Date(year, 11, 25, 0, 0, 0);
+      }
+      return target;
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const target = getTargetChristmas();
+      let diffMs = Math.max(0, target - now);
+
+      let days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      if (simulatedThreeDays) {
+        days = 2;
+      }
+
+      const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
+      const seconds = Math.floor((diffMs / 1000) % 60);
+
+      document.getElementById("days-count").textContent = days;
+      document.getElementById("days-text").textContent =
+        days === 1 ? "día para Navidad" : "días para Navidad";
+      document.getElementById("hours-count").textContent = String(hours).padStart(2, "0");
+      document.getElementById("minutes-count").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("seconds-count").textContent = String(seconds).padStart(2, "0");
+
+      const isSurpriseUnlocked = days <= 3;
+      document.getElementById("locked-state").hidden = isSurpriseUnlocked;
+      document.getElementById("unlocked-state").hidden = !isSurpriseUnlocked;
+      document.getElementById("status-pill").textContent = isSurpriseUnlocked
+        ? "¡Últimos días! Sorpresa desbloqueada"
+        : "Cuenta regresiva activa";
+      document.getElementById("out-header").textContent =
+        days === 0 ? "¡Feliz Navidad!" : `¡Faltan ${days} ${days === 1 ? "día" : "días"} para Navidad!`;
+    }
+
+    function syncPostcard() {
+      document.getElementById("out-stickers").textContent =
+        document.getElementById("sticker-select").value;
+      document.getElementById("out-msg").textContent =
+        document.getElementById("msg-input").value.trim() || "¡Felices fiestas!";
+      const fromVal = document.getElementById("from-input").value.trim();
+      document.getElementById("out-from").textContent = `De: ${fromVal || "Anónimo"}`;
+    }
+
+    document.getElementById("sim-btn").addEventListener("click", (e) => {
+      simulatedThreeDays = !simulatedThreeDays;
+      e.target.textContent = simulatedThreeDays
+        ? "Volver a fecha real"
+        : "Probar sorpresa (3 días)";
+      updateCountdown();
+    });
+
+    ["sticker-select", "msg-input", "from-input"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", syncPostcard);
+    });
+
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      const text = `${document.getElementById("out-stickers").textContent} ${document.getElementById("out-header").textContent} — ${document.getElementById("out-msg").textContent} (${document.getElementById("out-from").textContent})`;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("Dedicatoria copiada al portapapeles.");
+      } catch {
+        alert(text);
+      }
+    });
+
+    // Nieve sutil en canvas
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(90, Math.floor(canvas.width / 16));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 2.5,
+        speed: 0.5 + Math.random() * 1.1,
+        drift: (Math.random() - 0.5) * 0.6,
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > canvas.height) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x < 0) f.x = canvas.width;
+        if (f.x > canvas.width) f.x = 0;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+    drawSnow();
+    updateCountdown();
+    syncPostcard();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>

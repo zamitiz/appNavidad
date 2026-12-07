@@ -23,7 +23,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "appNavidad" "com.zamitiz.appNavidad" --web-dir www
+          npx cap init "MiApp" "com.miempresa.miapp" --web-dir www
           npx cap add android
 
       - name: Compilar AAB desde Android
@@ -37,17 +37,22 @@ jobs:
           if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
             echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.keystore
           else
-            keytool -genkeypair -v -keystore release.keystore -alias "${{ secrets.KEY_ALIAS:-miapp }}" -keyalg RSA -keysize 2048 -validity 10000 -storepass "${{ secrets.KEYSTORE_PASSWORD:-123456 }}" -keypass "${{ secrets.KEY_PASSWORD:-123456 }}" -dname "CN=App, OU=Dev, O=Org, L=City, S=State, C=MX"
+            keytool -genkeypair -v -keystore release.keystore \
+              -alias "${{ secrets.KEY_ALIAS || 'miapp' }}" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${{ secrets.KEYSTORE_PASSWORD || '123456' }}" \
+              -keypass "${{ secrets.KEY_PASSWORD || '123456' }}" \
+              -dname "CN=App, OU=Dev, O=Org, L=City, S=State, C=MX"
           fi
 
       - name: Firmar AAB
         run: |
           jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
           -keystore release.keystore \
-          -storepass "${{ secrets.KEYSTORE_PASSWORD:-123456 }}" \
-          -keypass "${{ secrets.KEY_PASSWORD:-123456 }}" \
+          -storepass "${{ secrets.KEYSTORE_PASSWORD || '123456' }}" \
+          -keypass "${{ secrets.KEY_PASSWORD || '123456' }}" \
           android/app/build/outputs/bundle/release/app-release.aab \
-          "${{ secrets.KEY_ALIAS:-miapp }}"
+          "${{ secrets.KEY_ALIAS || 'miapp' }}"
 
       - name: Subir AAB y Keystore listos
         uses: actions/upload-artifact@v4

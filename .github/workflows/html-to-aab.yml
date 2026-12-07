@@ -3,17 +3,20 @@ name: HTML a AAB Firmado
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar tu HTML sin error de SHA-256
+      - name: Descargar tu HTML
         run: |
-          curl -L -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            "https://github.com{{ github.repository }}/zipball/${{ github.ref_name }}" -o repo.zip
-          unzip -q repo.zip
-          mv */* .
-          rm -rf repo.zip
+          curl -fL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://github.com{{ github.repository }}/tarball/${{ github.ref_name }}" -o repo.tar.gz
+          tar -xzf repo.tar.gz --strip-components=1
+          rm -f repo.tar.gz
 
       - name: Configurar Node.js y Java
         uses: actions/setup-node@v4

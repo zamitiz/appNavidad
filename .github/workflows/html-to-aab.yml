@@ -10,12 +10,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar tu HTML con soporte SHA-256
-        run: |
-          git init --object-format=sha256
-          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@https://github.com{{ github.repository }}.git"
-          git fetch --depth 1 origin "${{ github.sha }}"
-          git checkout FETCH_HEAD
+      - name: Descargar tu HTML
+        uses: actions/checkout@v6
 
       - name: Configurar Node.js y Java
         uses: actions/setup-node@v4

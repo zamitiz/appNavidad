@@ -1,0 +1,58 @@
+name: HTML a AAB Firmado
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar tu HTML
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js y Java
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar Capacitor y envolver HTML
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "appNavidad" "com.zamitiz.appNavidad" --web-dir www
+          npx cap add android
+
+      - name: Compilar AAB desde Android
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: Decodificar o generar Keystore
+        run: |
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.keystore
+          else
+            keytool -genkeypair -v -keystore release.keystore -alias "${{ secrets.KEY_ALIAS:-miapp }}" -keyalg RSA -keysize 2048 -validity 10000 -storepass "${{ secrets.KEYSTORE_PASSWORD:-123456 }}" -keypass "${{ secrets.KEY_PASSWORD:-123456 }}" -dname "CN=App, OU=Dev, O=Org, L=City, S=State, C=MX"
+          fi
+
+      - name: Firmar AAB
+        run: |
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
+          -keystore release.keystore \
+          -storepass "${{ secrets.KEYSTORE_PASSWORD:-123456 }}" \
+          -keypass "${{ secrets.KEY_PASSWORD:-123456 }}" \
+          android/app/build/outputs/bundle/release/app-release.aab \
+          "${{ secrets.KEY_ALIAS:-miapp }}"
+
+      - name: Subir AAB y Keystore listos
+        uses: actions/upload-artifact@v4
+        with:
+          name: paquete-google-play
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            release.keystore

@@ -9,15 +9,17 @@ jobs:
     steps:
       - name: Descargar tu HTML
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Configurar Node.js y Java
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Instalar Capacitor y envolver HTML
         run: |
